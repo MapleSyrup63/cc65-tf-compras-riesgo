@@ -1,0 +1,3 @@
+ok  	github.com/grupo4-cc65/cc65-tf-compras-riesgo/internal/api	33.478s
+ok  	github.com/grupo4-cc65/cc65-tf-compras-riesgo/internal/ml	1.613s
+ok  	github.com/grupo4-cc65/cc65-tf-compras-riesgo/internal/cluster	4.548s
