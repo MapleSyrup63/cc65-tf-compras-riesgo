@@ -53,6 +53,9 @@ func AUCAP(scores []float64, y []uint8) (auc, ap float64) {
 		}
 		prevTP, prevFP = tp, fp
 	}
+	if P == 0 || N == 0 { // clase única: AUC indefinido, se devuelve 0 para no producir NaN en JSON
+		return 0, 0
+	}
 	auc /= P * N
 	return
 }
