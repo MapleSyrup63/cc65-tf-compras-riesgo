@@ -106,13 +106,13 @@ func (s *Server) loadReport() map[string]any {
 		if err != nil {
 			continue
 		}
-		var rep map[string]map[string]any
+		var rep map[string]any
 		if json.Unmarshal(b, &rep) != nil {
 			continue
 		}
 		out := map[string]any{"fuente": name}
 		for _, k := range []string{"random_forest", "logistic_regression"} {
-			sub := rep[k]
+			sub, _ := rep[k].(map[string]any)
 			if ev, ok := sub["evaluacion"].(map[string]any); ok {
 				out[k] = ev["test"]
 			} else if t, ok := sub["test"]; ok {
@@ -185,6 +185,7 @@ func (s *Server) predictOne(ctx context.Context, m *Models, in predictReq, user 
 	resp.LatenciaMS = float64(time.Since(t0).Microseconds()) / 1000
 	s.enqueue(store.Prediccion{ID: newID(), TS: time.Now(), Usuario: user, Entrada: entradaDe(m, x, in),
 		RF: resp.ScoreRF, LR: resp.ScoreLR, Riesgo: resp.Riesgo, Nivel: resp.Nivel, LatenciaMS: resp.LatenciaMS, Cache: resp.Cache})
+	s.publishPrediction(user, resp, in)
 	return resp, nil
 }
 
@@ -379,5 +380,35 @@ func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 	if c, err := s.repo.Conteos(r.Context()); err == nil {
 		out["conteos_bd"] = c
 	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// ---- impacto social
+
+// handleImpacto resume el análisis exploratorio (reports/eda.json) y la evaluación del modelo
+// para el panel de impacto social del frontend: dónde se concentra el riesgo y cuánto dinero
+// público está expuesto.
+func (s *Server) handleImpacto(w http.ResponseWriter, r *http.Request) {
+	b, err := os.ReadFile(filepath.Join(s.cfg.ReportsDir, "eda.json"))
+	if err != nil {
+		writeErr(w, http.StatusServiceUnavailable, "no hay reports/eda.json: ejecute el loader de la PC3")
+		return
+	}
+	var eda map[string]json.RawMessage
+	if err := json.Unmarshal(b, &eda); err != nil {
+		writeErr(w, http.StatusInternalServerError, "eda.json inválido")
+		return
+	}
+	out := map[string]any{}
+	for _, k := range []string{"total", "por_mes_emision", "por_estado", "por_departamento", "por_rubro",
+		"por_tipo_contratacion", "por_nivel_gobierno", "top_entidades_riesgo", "percentiles_monto_pen", "monto_vs_tope_8uit"} {
+		if v, ok := eda[k]; ok {
+			out[k] = v
+		}
+	}
+	if rep := s.loadReport(); rep != nil {
+		out["evaluacion"] = rep
+	}
+	w.Header().Set("Cache-Control", "private, max-age=60")
 	writeJSON(w, http.StatusOK, out)
 }

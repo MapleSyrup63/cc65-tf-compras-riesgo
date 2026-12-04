@@ -31,11 +31,12 @@ func newJobManager(s *Server) *jobManager {
 
 func (j *jobManager) update(id string, fn func(e *store.Entrenamiento)) store.Entrenamiento {
 	j.mu.Lock()
-	defer j.mu.Unlock()
 	e := j.jobs[id]
 	fn(e)
 	cp := *e
 	cp.Log = append([]string(nil), e.Log...)
+	j.mu.Unlock()
+	j.s.publishTrain(cp) // difunde por WebSocket (fuera del candado)
 	return cp
 }
 
@@ -68,6 +69,7 @@ func (j *jobManager) Start(user string, p cluster.TrainParams) (string, error) {
 	snap := *e
 	j.mu.Unlock()
 	j.persist(snap)
+	j.s.publishTrain(snap)
 	go j.run(id, p)
 	return id, nil
 }

@@ -55,6 +55,7 @@ type Server struct {
 	cacheHit atomic.Int64
 	cacheMis atomic.Int64
 	jobs     *jobManager
+	hub      *hub
 }
 
 // New crea el servidor, siembra usuarios y carga los modelos si existen.
@@ -70,7 +71,7 @@ func New(cfg Config, repo store.Repo, cache store.Cache, cl *cluster.Cluster) (*
 	}
 	s := &Server{cfg: cfg, repo: repo, cache: cache, cl: cl, started: time.Now(),
 		routes: map[string]*latRec{}, loginRL: newRateLimiter(10, time.Minute),
-		predQ: make(chan store.Prediccion, 4096)}
+		predQ: make(chan store.Prediccion, 4096), hub: newHub()}
 	s.jobs = newJobManager(s)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -94,6 +95,7 @@ func New(cfg Config, repo store.Repo, cache store.Cache, cl *cluster.Cluster) (*
 // Start lanza las goroutines de fondo: escritor de predicciones y muestreo de nodos.
 func (s *Server) Start(ctx context.Context) {
 	go s.predictionWriter(ctx)
+	go s.broadcaster(ctx, 2*time.Second)
 	if s.cl != nil {
 		go s.nodeSampler(ctx, 15*time.Second)
 	}
@@ -129,6 +131,9 @@ func (s *Server) Handler() http.Handler {
 	s.route(mux, "GET "+v+"/train", s.authn(s.handleTrainList))
 	s.route(mux, "GET "+v+"/train/{id}", s.authn(s.handleTrainGet))
 	s.route(mux, "GET "+v+"/metrics", s.authn(s.handleMetrics))
+	s.route(mux, "GET "+v+"/impacto", s.authn(s.handleImpacto))
+	// WebSocket: sin s.route (el medidor envuelve el ResponseWriter y ocultaría http.Hijacker)
+	mux.HandleFunc("GET "+v+"/ws", s.handleWS)
 	mux.HandleFunc("GET /openapi.yaml", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/yaml; charset=utf-8")
 		w.Write(openapiYAML)

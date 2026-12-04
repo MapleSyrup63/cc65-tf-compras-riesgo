@@ -49,6 +49,15 @@ cmd/
   seed/        PC4 · carga la muestra de órdenes en MongoDB
   xlsx2csv/    herramienta auxiliar: convierte los XLSX a CSV crudo
 internal/
+  xlsx/       lector XLSX en Go puro (zip + XML por bloques en paralelo)
+  etl/        limpieza, validación, rubros, etiqueta y features (map-reduce)
+  eda/        estadísticas descriptivas (map-reduce)
+  ml/         dataset, binning, Random Forest, regresión logística, métricas
+reports/      evidencias JSON/TXT (ETL, EDA, entrenamiento, benchmarks, tests)
+docs/         diagramas (.dot) e imágenes del informe
+data/sample/  muestra de 20,000 órdenes limpias (datos de prueba)
+scripts/      figuras del informe (solo dibujan los JSON generados por Go)
+web/   TB2 · SPA React + Vite (nginx en Docker)
   xlsx/ etl/ eda/ ml/         PC3 (lector XLSX, limpieza, features, modelos)
   cluster/     PC4 · protocolo, nodo, coordinador, tolerancia a fallos
   api/         PC4 · servidor HTTP, JWT, modelos, jobs, openapi.yaml
@@ -100,6 +109,14 @@ docker compose --profile etl up loader trainer
 - `develop`: integración
 - `feature/*`: una rama por tarea del tablero Kanban, merge con Pull Request a `develop`
 
-## Próximo entregable
+## TB2 — SPA, WebSocket y evaluación experimental
 
-- **TB2:** SPA (React) con login, dashboard de impacto, simulación de predicciones y panel de métricas del clúster; WebSocket; políticas de seguridad de la API; evaluación experimental.
+```bash
+docker compose build api web
+docker compose up -d
+docker compose --profile tools run --rm seed
+# SPA:     http://localhost:3000   (admin/admin123 · analista/analista123)
+# Swagger: http://localhost:8080/docs
+pip install websockets
+python scripts/eval_tb2.py > reports/tb2_evaluacion.json     # 15 pruebas de funcionalidad, seguridad y carga
+```

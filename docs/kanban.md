@@ -28,6 +28,13 @@ Columnas: **Backlog · To Do · In Progress · Review · Done**
 | 17 | Swagger (openapi.yaml), colección Postman y prueba de latencia | feature/api-rest | Timana |
 | 18 | Informe PC4 + reporte de participación | docs/informe-pc4 | Todos |
 
-## Backlog (TB2)
-- SPA React: login, dashboard de impacto, simulador de orden, panel del clúster
-- Video de 6 minutos
+## Done (TB2)
+| # | Tarjeta | Rama | Responsable |
+|---|---|---|---|
+| 19 | WebSocket, endpoint /impacto y politicas de seguridad de la API | feature/websocket-impacto-tb2 | Gamero |
+| 20 | SPA React (login, dashboard, simulador, entrenamiento, cluster) y servicio web en Compose | feature/frontend-tb2 | Timana |
+| 21 | Evaluacion experimental (15 pruebas), evidencias y documentacion TB2 | feature/evaluacion-tb2 | Ramirez |
+
+## En curso (TB2)
+- Informe TB2 + reporte de participacion (todos)
+- Video de 6 minutos (todos)

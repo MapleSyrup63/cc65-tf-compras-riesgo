@@ -16,6 +16,7 @@ tags:
   - name: Entrenamiento
   - name: Datos
   - name: Operación
+  - name: Tiempo real
 security:
   - bearerAuth: []
 paths:
@@ -179,6 +180,28 @@ paths:
       summary: Latencias por ruta (p50, p95, p99), caché y conteos de la base de datos
       responses:
         '200': { description: Métricas de la API }
+  /api/v1/impacto:
+    get:
+      tags: [Datos]
+      summary: Resumen de impacto social (órdenes analizadas, dinero expuesto, efecto de priorizar con el modelo)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: KPIs de impacto social calculados con los reportes de EDA y la evaluación del modelo }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/v1/ws:
+    get:
+      tags: [Tiempo real]
+      summary: WebSocket (RFC 6455) con eventos en vivo
+      description: |
+        Se abre `ws(s)://host/api/v1/ws` (el navegador envía `Origin`, validado contra `CORS_ORIGINS`).
+        **El JWT no va en la URL**: el primer mensaje debe ser `{"type":"auth","token":"<JWT>"}` (plazo 5 s).
+        Mensajes máx. 64 KiB, ping del servidor cada 20 s (cierra si no hay pong en 60 s). Eventos del servidor (JSON `{type, ts, data}`):
+        `hello`, `cluster` (estado de nodos, cada 2 s), `metrics` (latencias p50/p95/p99), `train` (fases y registro del
+        entrenamiento; el registro solo llega a administradores), `prediction` (el rol `analista` solo recibe las suyas),
+        `error`, `pong`. El cliente puede enviar `{"type":"ping"}`.
+      responses:
+        '101': { description: Cambio de protocolo a WebSocket }
+        '403': { $ref: '#/components/responses/Error' }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }

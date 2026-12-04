@@ -1,6 +1,7 @@
-# RiesgoGo — PC4: clúster de 3 nodos ML (TCP) + API coordinadora + MongoDB + Redis.
+# RiesgoGo — TB2: SPA React + API concentradora (REST + WebSocket) + clúster de 3 nodos ML (TCP) + API coordinadora + MongoDB + Redis.
 #
-#   docker compose build api              # construye la imagen única (la comparten nodos, API y herramientas)
+#   docker compose build api web          # imagen única de Go (nodos, API, herramientas) + SPA React/nginx
+#   SPA:  http://localhost:3000   |   Swagger: http://localhost:8080/docs
 #   docker compose up -d                  # levanta todo (los nodos tardan ~30 s en cargar el dataset)
 #   docker compose ps                     # estado y salud
 #   docker compose --profile tools run --rm seed     # carga la muestra de órdenes en MongoDB
@@ -100,6 +101,17 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
+    restart: unless-stopped
+
+  # ---- TB2: interfaz web (React + Vite compilada, servida por nginx con proxy same-origin a la API)
+  web:
+    build: ./web
+    image: cc65-riesgogo-web:tb2
+    container_name: riesgo-web
+    networks: [riesgo_net]
+    ports: ["3000:80"]
+    depends_on:
+      api: { condition: service_healthy }
     restart: unless-stopped
 
   # ---- utilidades (perfil "tools")
