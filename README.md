@@ -37,6 +37,7 @@ reports/      evidencias JSON/TXT (ETL, EDA, entrenamiento, benchmarks, tests)
 docs/         diagramas (.dot) e imágenes del informe
 data/sample/  muestra de 20,000 órdenes limpias (datos de prueba)
 scripts/      figuras del informe (solo dibujan los JSON generados por Go)
+web/   TB2 · SPA React + Vite (nginx en Docker)
 ```
 
 Sin dependencias externas: solo la librería estándar de Go 1.24.
@@ -71,7 +72,14 @@ docker compose up --build        # loader y luego trainer
 - `feature/*`: una rama por tarea del tablero Kanban, merge `--no-ff` a `develop`
 - `release/*`: estabilización antes de cada entrega
 
-## Próximos entregables
+## TB2 — SPA, WebSocket y evaluación experimental
 
-- **PC4:** nodos ML en contenedores comunicados por TCP con la API coordinadora (REST + WebSocket + JWT), MongoDB y Redis, Swagger, latencia < 100 ms.
-- **TB2:** SPA (React) con login, dashboard de impacto, simulación de predicciones y panel de métricas del clúster.
+```bash
+docker compose build api web
+docker compose up -d
+docker compose --profile tools run --rm seed
+# SPA:     http://localhost:3000   (admin/admin123 · analista/analista123)
+# Swagger: http://localhost:8080/docs
+pip install websockets
+python scripts/eval_tb2.py > reports/tb2_evaluacion.json     # 15 pruebas de funcionalidad, seguridad y carga
+```

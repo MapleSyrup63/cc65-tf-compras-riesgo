@@ -1,0 +1,98 @@
+{
+  "base": "http://localhost:8080",
+  "pruebas": [
+    {
+      "prueba": "F1 login admin y analista devuelven JWT",
+      "resultado": "OK",
+      "detalle": ""
+    },
+    {
+      "prueba": "F2 login con clave errónea → 401",
+      "resultado": "OK",
+      "detalle": ""
+    },
+    {
+      "prueba": "F3 /impacto sin token → 401",
+      "resultado": "OK",
+      "detalle": ""
+    },
+    {
+      "prueba": "F4 /impacto con token devuelve KPIs",
+      "resultado": "OK",
+      "detalle": "claves=['evaluacion', 'monto_vs_tope_8uit', 'percentiles_monto_pen', 'por_departamento']"
+    },
+    {
+      "prueba": "W1 WebSocket: hello tras autenticar",
+      "resultado": "OK",
+      "detalle": ""
+    },
+    {
+      "prueba": "W2 evento cluster periódico (2 s)",
+      "resultado": "OK",
+      "detalle": ""
+    },
+    {
+      "prueba": "W3 predicción publicada en vivo",
+      "resultado": "OK",
+      "detalle": "22.9 ms (POST+evento)"
+    },
+    {
+      "prueba": "W4 ping/pong",
+      "resultado": "OK",
+      "detalle": ""
+    },
+    {
+      "prueba": "S1 Origin no permitido rechazado",
+      "resultado": "OK",
+      "detalle": ""
+    },
+    {
+      "prueba": "S2 JWT inválido → error y cierre",
+      "resultado": "OK",
+      "detalle": ""
+    },
+    {
+      "prueba": "S3 sin auth en 5 s → desconexión",
+      "resultado": "OK",
+      "detalle": ""
+    },
+    {
+      "prueba": "S4 mensaje > 64 KiB cierra la conexión",
+      "resultado": "OK",
+      "detalle": ""
+    },
+    {
+      "prueba": "S5 analista NO recibe predicciones de otro usuario",
+      "resultado": "OK",
+      "detalle": ""
+    },
+    {
+      "prueba": "S6 límite de intentos de login (429)",
+      "resultado": "OK",
+      "detalle": "códigos=[401, 429]"
+    },
+    {
+      "prueba": "R1 ráfaga: 50 clientes WS reciben todas las predicciones",
+      "resultado": "OK",
+      "detalle": "5000/5000"
+    }
+  ],
+  "latencias": {
+    "predict_rest_ms": {
+      "n": 200,
+      "p50": 2.51,
+      "p95": 22.6,
+      "p99": 25.58
+    },
+    "rafaga_100_predicciones_50_clientes_ws": {
+      "segundos": 0.18,
+      "eventos_esperados": 5000,
+      "eventos_recibidos": 5000,
+      "entrega_pct": 100.0
+    }
+  },
+  "resumen": {
+    "ok": 15,
+    "total": 15
+  }
+}
